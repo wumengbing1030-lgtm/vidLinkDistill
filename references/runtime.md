@@ -42,25 +42,42 @@ Windows 用户也可直接双击 `scripts/start_daemons.bat`（先改里面的 `
 
 ## 3. 入库到资料库
 
+入库通道**已随包内置**，不依赖用户另行安装：
+
+- `references/library-channel.md` —— 资料库通道说明（能力清单与使用流程）
+- `space_api.py` —— 调资料库空间 API（列空间、列目录、查节点）
+- `doc/create_doc.py` —— 创建资料库文档（支持 `--dry-run`）
+- `manage/create_folder.py` —— 创建资料库分组
+- `_common.py` + `workbuddy_ipc/` —— 上述脚本共用的通信层
+
+**所有命令路径均相对技能根目录**。
+
 用户确认入库后，把成品存进**「视频文件蒸馏」分组**（不存在就建）：
 
-1. 加载 `library` 技能
-2. `space.workspace.list-user-spaces` 取个人空间 `spaceId`
-3. `space.workspace.list-node --space-id <id>` 看根目录有没有「视频文件蒸馏」文件夹：
+1. 取个人空间 `spaceId`：
+   ```bash
+   python space_api.py space.workspace.list-user-spaces
+   ```
+2. 看根目录有没有「视频文件蒸馏」文件夹：
+   ```bash
+   python space_api.py space.workspace.list-node --space-id <id>
+   ```
    - 有 → 记下它的 `id` 复用
    - 没有 → `python manage/create_folder.py --title "视频文件蒸馏" --space-id <id>`
-4. 先校验再创建：
+3. 先校验再创建：
    ```bash
    python doc/create_doc.py --title "<视频标题>" --space-id <id> --parent-id <文件夹id> \
      --content-file work/<BV>_P<n>/notes.md --dry-run
    python doc/create_doc.py --title "<视频标题>" --space-id <id> --parent-id <文件夹id> \
      --content-file work/<BV>_P<n>/notes.md
    ```
-5. 把返回的 `KS_USER_REPLY` 原样转给用户，并补一行「已存至 …」
+4. 把返回的 `KS_USER_REPLY` 原样转给用户，并补一行「已存至 …」
 
 坑：
 - 列子目录的参数是 `--parent-node-id`，不是 `--parent-id`
 - `notes.md` 是纯 Markdown 列表，可直接创建；一旦版式里加了 GFM 表格，改成「先建骨架再逐表插入」，否则大文档容易超时
+- 脚本只提交 `markdown` 字段，**不要**把正文改写成 Paragraph / Callout / Table 等组件标签，脚本会拒绝
+- 详细能力清单见 `references/library-channel.md`
 
 ## 4. 目录与缓存
 
@@ -98,6 +115,6 @@ B站走原生接口，其余链接走 `yt_dlp`（Python 模块调用，非 CLI�
 |---|---|---|
 | `解析失败：... login ... cookies` | 站点要求登录 | 让用户提供浏览器 Cookie；或改本地文件 |
 | `未找到可下载的视频/音频格式` | 站点改版、yt-dlp 过期 | `pip install -U yt-dlp` |
-| 字幕为空但确实有 | 语种不在 `zh/en` 白名单 | 改 `ytDlpSubtitles` 里的 `--sub-langs` |
+| 字幕为空但确实有 | 语种不在中英文白名单内 | 改 `ytDlpSubtitles` 里的 `--sub-langs` |
 | 画面文字 0 块 | 视频本身无文字（纯人像/实拍） | 正常，已标注「画面文字缺失」，只出音频部分 |
 | 纯视频文件报「不含音轨」 | 用了 DASH 视频流当输入 | 正常降级；用合体文件或另给音频 |

@@ -406,7 +406,7 @@ function buildIndex(series, rows, args, outDir) {
   L.push('');
   L.push('---');
   L.push('');
-  L.push('*单集笔记各自独立可读（含时间戳、通俗解读、思维导图大纲）。本总览由 vidLinkDistill 批量模式生成。*');
+  L.push('*单集笔记各自独立可读（含时间戳、通俗解读、思维导图大纲）。本总览由 vidlink-distill 批量模式生成。*');
 
   fs.mkdirSync(outDir, { recursive: true });
   const p = path.join(outDir, 'index.md');

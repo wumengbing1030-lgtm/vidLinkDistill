@@ -3,7 +3,7 @@ chcp 65001 >nul
 setlocal
 rem ============ B站视频笔记 · 采集服务一键启动 ============
 rem 修改下面这一行为你自己的 Python（需已装 requirements.txt 里的依赖）
-if "%PY%"=="" set PY=C:\Users\wumengbing\.workbuddy\binaries\python\envs\default\Scripts\python.exe
+if "%PY%"=="" set "PY=python"
 
 cd /d "%~dp0"
 

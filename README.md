@@ -1,4 +1,32 @@
-# 万链凝识 · vidLinkDistill
+# 万链凝识 · 逐集操作说明书
+
+将一条视频、整套课程或公开作品集整理成一本可操作的手册。每集有独立的操作指南和可跳转的步骤图；点进一步就能看到讲者说了什么、画面里发生什么、应该怎样操作以及做完如何检查。
+
+## 短讲快速整理
+
+将分享文案直接发给 WorkBuddy 或能运行此技能的 GPT。短讲先返回可读字幕、随后提供转场与实物联系表，同时独立核对口播。默认的精细演示流程继续保留局部操作。命令行单条短讲用 `python scripts/guide.py collect "<链接>" --scope single --profile lecture --out "<目录>"`。
+
+单条视频的聊天回复先给正文与原例。已编校的素材可用 `python scripts/guide.py brief --out "<目录>" --episode 1` 输出逐集文字。需要审查技能时，可直接说“请编辑和程序专家复核这版技能”，得到复现、修订和复测结果。
+
+## 在 WorkBuddy 中使用
+
+将包解压到技能目录下的 vidlink-distill 文件夹，确保 SKILL.md 位于该文件夹的第一层。安装 Python 依赖（python -m pip install -r requirements.txt）。将视频或分享链接发给 WorkBuddy，例如：“把这个作者作品页逐集做成操作手册。每集保留口播、字幕和屏幕里的关键细节，标出做到什么程度才能继续。”
+
+## 采集与交付
+
+一个工作目录对应一次交付，重复运行复用已完成的工作。完整写作流程在 SKILL.md。合订本的 HTML 可单独打开和发送；Markdown 合订本也内含各集正文。独立分集文件按 EP01、EP02 编号。
+
+```bash
+python scripts/guide.py collect "<作品集链接>" --scope collection --out "<工作目录>"
+python scripts/guide.py collect "<作者主页>" --scope creator --out "<工作目录>"
+python scripts/guide.py collect "<本地文件夹>" --out "<工作目录>"
+# 执行者逐集查看证据并写好 guide.json 后生成总手册
+python scripts/guide.py build --out "<工作目录>"
+```
+
+Python 3.10+。新流程可直接调用本地语音模型，或复用已经在运行的转写服务。画面可用 FFmpeg 或 PyAV 解码，Office 文档需要 LibreOffice 转为页面。网络作品的可见范围取决于平台和当前访问条件。
+
+## 兼容模式 · 1.x 结构化知识点笔记
 
 把一条**视频链接**一键蒸馏成**手机能读的结构化知识笔记**：带时间戳的字幕 + 关键帧画面文字（PPT / 板书 / 公式 / 表格）融合，剔除广告与口水词，知识点分级编号，每条同时给出「忠于原文的提炼」和「初中生能懂的通俗解读」，并附一份思维导图大纲。
 
@@ -24,7 +52,7 @@
 
 | 技能 | 产出 | 适合 |
 |---|---|---|
-| **万链凝识 vidLinkDistill（本项目）** | 一份可反复读的**分层笔记** | 想读懂、想回查、想入库检索 |
+| **万链凝识 vidlink-distill（本项目）** | 一份可反复读的**分层笔记** | 想读懂、想回查、想入库检索 |
 | [cangjie-skill](https://github.com/) | 一组可被 agent 调用的**可执行技能** | 想把方法论变成能力 |
 | book-distill | 书 → 知识库 + 技能卡 | 想把书变成可问的库 |
 | 普通视频总结工具 | 一段摘要 | 只想知道讲了啥 |
@@ -36,8 +64,8 @@
 需要 Python ≥ 3.10 与 Node ≥ 18。
 
 ```bash
-git clone https://github.com/wumengbing1030-lgtm/vidLinkDistill.git
-cd vidLinkDistill
+git clone <this-repo> vidlink-distill
+cd vidlink-distill
 pip install -r requirements.txt          # faster-whisper / rapidocr-onnxruntime / av / numpy
 ```
 
@@ -45,10 +73,10 @@ pip install -r requirements.txt          # faster-whisper / rapidocr-onnxruntime
 
 ```bash
 # WorkBuddy（用户级，所有项目可用）
-cp -r vidLinkDistill ~/.workbuddy/skills/
+cp -r vidlink-distill ~/.workbuddy/skills/
 
 # 其他支持 SKILL.md 的 agent（Claude Code / Codex / Cursor 等）
-cp -r vidLinkDistill ~/.claude/skills/
+cp -r vidlink-distill ~/.claude/skills/
 ```
 
 首次运行会下载 whisper-small 模型（约 480MB），只有第一次慢。
@@ -216,23 +244,42 @@ node scripts/kb-batch.js --url="https://www.bilibili.com/video/BV1xxxxxxxxx" --i
 ## 目录结构
 
 ```
-vidLinkDistill/
+vidlink-distill/
 ├── SKILL.md                    # 技能主文件（agent 读这个）
 ├── requirements.txt
+├── api-manifest.json           # 资料库 API 清单
+├── space_api.py                # 调资料库空间 API
+├── _common.py                  # 入库脚本通信层
+├── workbuddy_ipc/              # WorkBuddy 宿主通道客户端
 ├── references/
 │   ├── notes-schema.md         # notes.json 结构与写作红线
-│   └── runtime.md              # 服务启动、入库、故障排查
+│   ├── runtime.md              # 服务启动、入库、故障排查
+│   └── library-channel.md      # 内置资料库通道说明（能力清单与流程）
 ├── scripts/
 │   ├── kb.js                   # 采集：字幕/转写 + OCR → digest.md
+│   ├── kb-batch.js             # 多P / 合集批量
 │   ├── check_notes.js          # 质量闸门（客观缺陷硬校验）
 │   ├── render.js               # 渲染成手机友好的 Markdown
+│   ├── preflight_publish.py    # 上架前全量自检（15 项硬约束，一条命令）
 │   ├── split_audio.py          # 音频切分（16k 单声道）
 │   ├── transcribe_daemon.py    # 转写常驻服务（多进程池）
 │   ├── ocr_daemon.py           # OCR 常驻服务（抽帧 + 去重）
 │   └── start_daemons.bat       # Windows 一键起服务
+├── doc/create_doc.py           # 入库：创建资料库文档（支持 --dry-run）
+├── manage/create_folder.py     # 入库：创建资料库分组
+├── .github/                    # Issue 模板 + CI
+├── CONTRIBUTING.md             # 贡献指南与 10 条不可动摇的不变量
+├── docs/PUBLISH.md             # GitHub 开源 + 市场上架两条发布路径
 └── examples/
     └── notes.sample.md
 ```
+
+**开箱即用**：资料库入库所需的全部资源已内置在包里，不需要用户另行安装任何东西。
+所有入库命令的路径都相对技能根目录，例如 `python doc/create_doc.py …`。
+
+> 平台上架包**只允许两层目录**（根目录 / 二级目录 / 文件），因此资料库通道做成了**精简内置版**：
+> 只保留入库所必需的 5 个能力（列空间、列目录、查节点、建分组、建文档），
+> 页面发布、多维表格、附件、协作评论等高级能力不在本包范围内。
 
 ## 设计要点
 
@@ -251,6 +298,35 @@ vidLinkDistill/
 - **画面文字**：纯人像、纯黑屏、动态视频画面识别质量有限，结果为空是正常的。
 - **语言**：中文最佳，英文可用（small 模型对人名/产品名易错），其他语种未验证。
 - **平台**：字幕接口针对 Bilibili；换平台需要改 `kb.js` 的解析部分，其余链路通用。
+
+## 上架自检
+
+要把这个技能发布到 WorkBuddy 技能市场，先跑一遍自检——平台对技能包有一批硬性校验，
+踩中任何一条都会整包打回，而这个脚本把已知的 13 条全部固化了：
+
+```bash
+python scripts/preflight_publish.py
+```
+
+全绿（退出码 0）时会同时产出可上传的 zip：
+
+```
+PASS  目录层级：三层及更深文件为 0
+PASS  全包仅 1 个 SKILL.md（根目录）
+PASS  引用完整性：文档提到的路径都存在
+PASS  frontmatter 8 必填字段齐全
+PASS  name 为 kebab-case
+PASS  name 与目录名一致
+PASS  version 为语义化版本
+PASS  examples_zh 不超过 3 条
+PASS  examples_en 不超过 3 条
+PASS  无驼峰技能名残留
+PASS  zip 体积 ≤ 3 MB
+PASS  SKILL.md 在压缩包根目录
+PASS  zip 内仅 1 个 SKILL.md
+PASS  zip 内目录层级合规
+PASS  无 __pycache__ / 素材 / 缓存杂质
+```
 
 ## 合规
 

@@ -182,9 +182,17 @@ if (digestArg) {
   if (fs.existsSync(dp)) {
     const dg = fs.readFileSync(dp, 'utf8');
     const stamps = new Set();
-    for (const m of dg.matchAll(/\[(\d{1,2}:\d{2}(?::\d{2})?)\]/g)) {
-      const s = ts2sec(m[1]);
-      if (s !== null) stamps.add(s);
+    // digest.md 的锚点行形如 "- [0:15|音频|结论] …" 或 "- [0:02~0:16|画面] …"。
+    // 旧正则只认 "[mm:ss]"，与 kb.js 实际输出不匹配，会让交叉核对静默失效（anchors=0）。
+    // 逐行取方括号内容，把其中所有合法时间戳（含区间起止）收进锚点集；
+    // 广告行 "- 2:01~2:05 【广告时段，跳过】" 不以 "- [" 开头，不会被误收为锚点。
+    for (const line of dg.split(/\r?\n/)) {
+      const bracket = line.match(/^\s*-\s*\[([^\]]+)\]/);
+      if (!bracket) continue;
+      for (const m of bracket[1].matchAll(/\d{1,2}:\d{2}(?::\d{2})?/g)) {
+        const s = ts2sec(m[0]);
+        if (s !== null) stamps.add(s);
+      }
     }
     const all = [];
     topics.forEach(t => (t.items || []).forEach(it => { const s = ts2sec(it.ts); if (s !== null) all.push(s); }));

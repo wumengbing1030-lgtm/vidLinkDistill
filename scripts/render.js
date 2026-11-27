@@ -153,7 +153,8 @@ function renderMd(n, lite) {
       const tsLine = [];
       if (it.ts) tsLine.push(`\`${clean(it.ts)}\``);
       if (it.src) tsLine.push(it.src);
-      if (tsLine.length) push(`⏱ **音频时间**　${tsLine.join('　·　')}`, '');
+      const timeLabel = it.src === '画面' ? '画面时间' : (it.src === '交叉印证' ? '对应时间' : '音频时间');
+      if (tsLine.length) push(`⏱ **${timeLabel}**　${tsLine.join('　·　')}`, '');
       if (it.plain && !lite) push(box('简易理解', it.plain, bw), '');
       if (it.note) push(`📎 ${clean(it.note)}`, '');
     });
@@ -235,7 +236,7 @@ function renderHtml(n, lite) {
   </div>
   <div class="sub">▌${esc(itemTitle(it))}</div>
   <div class="quote"><span class="lab">原话</span><p>${esc(it.text)}</p></div>
-  <div class="time">⏱ 音频时间　${esc(it.ts || '—')}${it.src ? '　·　' + esc(it.src) : ''}</div>
+  <div class="time">⏱ ${it.src === '画面' ? '画面时间' : (it.src === '交叉印证' ? '对应时间' : '音频时间')}　${esc(it.ts || '—')}${it.src ? '　·　' + esc(it.src) : ''}</div>
   ${(it.plain && !lite) ? `<div class="plain"><span class="lab">简易理解</span><p>${esc(it.plain)}</p></div>` : ''}
   ${it.note ? `<div class="note">📎 ${esc(it.note)}</div>` : ''}
 </div>`;

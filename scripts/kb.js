@@ -423,7 +423,7 @@ function postJSON(base, p, body, timeout) {
 }
 
 /* --- 长音频分片转写：5 分钟一片，逐片缓存，可断点续跑 --- */
-const PY = process.env.PYTHON_EXE || 'C:/Users/wumengbing/.workbuddy/binaries/python/envs/default/Scripts/python.exe';
+const PY = process.env.PYTHON_EXE || (process.platform === 'win32' ? 'python' : 'python3');
 let LAST_LANG = '';
 
 function runPy(script, argv) {
@@ -923,7 +923,7 @@ function buildDigest(meta, audioInfo, ocrInfo, sections, opts) {
    ① 有 progressive（音视频同体的 mp4）时只下一次，转写与抽帧共用同一文件；
    ② 全 DASH 时分别下「最佳音频」给 whisper、「最低清视频」给 OCR —— 本来就要两样东西，不需要合并。 */
 
-const PYEXE = process.env.PYTHON_EXE || 'C:/Users/wumengbing/.workbuddy/binaries/python/envs/default/Scripts/python.exe';
+const PYEXE = process.env.PYTHON_EXE || (process.platform === 'win32' ? 'python' : 'python3');
 
 function isBiliUrl(u) {
   return /bilibili\.com|b23\.tv|bili2233\.cn|acg\.tv/i.test(String(u || ''));
@@ -1338,7 +1338,7 @@ async function main() {
 
   const [aRes, oRes] = await Promise.all([audioTask, ocrTask]);
   if (!meta.duration) {
-    const maxE = Math.max(0, ...aRes.frags.map(x => x.e || 0), ocr && ocr.duration || 0);
+    const maxE = Math.max(0, aRes.frags.reduce((end, x) => Math.max(end, x.e || 0), 0), oRes.duration || 0);
     if (maxE > 0) meta.duration = Math.round(maxE);
   }
   const audioSource = aRes.source;

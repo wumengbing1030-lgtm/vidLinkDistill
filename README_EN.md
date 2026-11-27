@@ -1,4 +1,10 @@
-# VidLink Distill (万链凝识)
+# VidLink Distill · Episode-by-episode field manual
+
+Turn an individual video, playlist, public creator catalog or local media folder into a complete handbook. Each episode has its own practical instructions and clickable process map. The editor cross-checks actual speech, subtitle cues, screenshots, screen states and supporting documents.
+
+Use the workflow in SKILL.md. Run `python scripts/guide.py collect "<source>" --scope collection --out "<run-folder>"` for a playlist or choose `--scope creator` for a creator catalog. Review the evidence for each episode, write its guide, then run `python scripts/guide.py build --out "<run-folder>"`. The self-contained handbook and individual chapters are available in HTML and Markdown. Reruns reuse independently cached speech, frames and downloads. Missing episodes or evidence remain explicitly labeled.
+
+## Compatibility mode · Original knowledge-note workflow
 
 Turn **one video link** into a **mobile-friendly structured knowledge note**: timestamped transcript fused with keyframe OCR (slides / whiteboard / formulas / tables), ads and filler removed, knowledge points graded and numbered, each point carrying **both** a faithful summary and a plain-language version, plus a mind-map outline.
 
@@ -44,16 +50,16 @@ This tool handles all four together: **timestamp traceability, keyframe OCR, aud
 Python ≥ 3.10, Node ≥ 18.
 
 ```bash
-git clone https://github.com/wumengbing1030-lgtm/vidLinkDistill.git
-cd vidLinkDistill
+git clone https://github.com/<your-account>/vidlink-distill.git
+cd vidlink-distill
 pip install -r requirements.txt   # faster-whisper / rapidocr-onnxruntime / av / numpy / yt-dlp / zhconv
 ```
 
 Put the folder in your agent's skills directory:
 
 ```bash
-cp -r vidLinkDistill ~/.workbuddy/skills/     # WorkBuddy (user-level, all projects)
-cp -r vidLinkDistill ~/.claude/skills/        # Claude Code / Codex / Cursor
+cp -r vidlink-distill ~/.workbuddy/skills/     # WorkBuddy (user-level, all projects)
+cp -r vidlink-distill ~/.claude/skills/        # Claude Code / Codex / Cursor
 ```
 
 First run downloads the whisper-small model (~480 MB) — slow once, fast after.

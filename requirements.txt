@@ -6,3 +6,5 @@ av>=14.0.0
 numpy>=1.26
 yt-dlp>=2025.1.1        # 站外链接解析与下载（B站原生路径不依赖它）
 zhconv>=1.4.0
+Pillow>=9.1
+PyMuPDF>=1.23    # PDF 与 Office 导出页面
